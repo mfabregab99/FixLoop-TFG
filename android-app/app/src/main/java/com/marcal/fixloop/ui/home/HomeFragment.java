@@ -1,6 +1,9 @@
 package com.marcal.fixloop.ui.home;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.location.Location;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -10,11 +13,15 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.google.android.gms.location.Priority;
+import com.google.android.gms.tasks.CancellationTokenSource;
 import com.google.android.material.button.MaterialButton;
 import com.marcal.fixloop.R;
 import com.marcal.fixloop.databinding.FragmentHomeBinding;
@@ -27,6 +34,7 @@ import com.marcal.fixloop.utils.SessionManager;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -43,6 +51,7 @@ public class HomeFragment extends Fragment {
     private FragmentHomeBinding binding;
     private com.google.android.gms.location.FusedLocationProviderClient fusedLocationClient;
     private android.location.Location myLocation; // Per guardar la posicio
+    private final CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
 
     // Adaptadors
     private RepairerAdapter repairerAdapter;
@@ -63,6 +72,14 @@ public class HomeFragment extends Fragment {
     private List<MaterialButton> categoryButtons = new ArrayList<>();
     private int selectedCategoryId = -1; // -1 = Tot
 
+    // Llançador per demanar permís d'ubicació des del fragment
+    private final ActivityResultLauncher<String> locationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                if (isGranted) {
+                    obtenirMevaUbicacio();
+                }
+            });
+
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
 
@@ -78,7 +95,9 @@ public class HomeFragment extends Fragment {
         binding.rvReparadors.setLayoutManager(new LinearLayoutManager(getContext()));
 
         fusedLocationClient = com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(requireContext());
-        obtenirMevaUbicacio();
+
+        // Carreguem d'entrada una ubicació prèvia desada a sessió si existeix
+        carregarUbicacioDesDeSessio();
 
         // --- CONFIGURACIÓ SEGONS ROL ---
         if (isRepairer) {
@@ -100,6 +119,9 @@ public class HomeFragment extends Fragment {
 
             loadRepairers();
         }
+
+        //INtentem obtenir la ubicacio actual
+        obtenirMevaUbicacio();
 
         // Listener de cerca unificat
         binding.etSearch.addTextChangedListener(new TextWatcher() {
@@ -125,46 +147,92 @@ public class HomeFragment extends Fragment {
 
         return root;
     }
+
+    // Recupera l'última posició coneguda de SessionManager per tenir una base immediata
+    private void carregarUbicacioDesDeSessio() {
+        if (sessionManager != null && sessionManager.hasSavedLocation()) {
+            double lat = sessionManager.getLatitude();
+            double lng = sessionManager.getLongitude();
+            if (lat != 0.0 || lng != 0.0) {
+                Location savedLoc = new Location("session");
+                savedLoc.setLatitude(lat);
+                savedLoc.setLongitude(lng);
+                myLocation = savedLoc;
+            }
+        }
+    }
+
     private void obtenirMevaUbicacio() {
-        if (androidx.core.app.ActivityCompat.checkSelfPermission(requireContext(), android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION}, 100);
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+            locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION);
             return;
         }
 
         fusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
             if (location != null) {
-                myLocation = location;
-                // Si ja teníem reparadors carregats, recalculem
-                if (!allRepairersList.isEmpty()) {
-                    recalcularDistancies();
-                }
+                actualitzarUbicacioActiva(location);
+            } else {
+                // Si getLastLocation() és null, demanem una lectura nova
+                fusedLocationClient.getCurrentLocation(
+                        Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                        cancellationTokenSource.getToken()
+                ).addOnSuccessListener(currentLoc -> {
+                    if (currentLoc != null) {
+                        actualitzarUbicacioActiva(currentLoc);
+                    }
+                });
             }
         });
     }
+
+    private void actualitzarUbicacioActiva(Location location) {
+        myLocation = location;
+        if (sessionManager != null) {
+            sessionManager.saveLocation(location.getLatitude(), location.getLongitude());
+        }
+        recalcularDistancies();
+    }
+
+    // Recalcula la distància per a la llista activa segons el rol de l'usuari
     private void recalcularDistancies() {
-        if (myLocation == null || allRepairersList.isEmpty()) return;
+        if (myLocation == null) return;
 
-        for (User user : allRepairersList) {
-            // Només calculem si el reparador té coordenades vàlides
-            if (user.getLatitud() != 0 && user.getLongitud() != 0) {
-                float[] results = new float[1];
-                android.location.Location.distanceBetween(
-                        myLocation.getLatitude(), myLocation.getLongitude(),
-                        user.getLatitud(), user.getLongitud(),
-                        results
-                );
+        double myLat = myLocation.getLatitude();
+        double myLng = myLocation.getLongitude();
 
-                float metres = results[0];
-                String textDistancia;
-                if (metres < 1000) {
-                    textDistancia = Math.round(metres) + " m";
-                } else {
-                    textDistancia = String.format("%.1f km", metres / 1000);
-                }
+        if (isRepairer) {
+            for (RepairRequest req : allRequestsList) {
+                String textDistancia = formatDistance(myLat, myLng, req.getLatitud(), req.getLongitud());
+                req.setDistance(textDistancia);
+            }
+            if (requestAdapter != null) {
+                requestAdapter.notifyDataSetChanged();
+            }
+        } else {
+            for (User user : allRepairersList) {
+                String textDistancia = formatDistance(myLat, myLng, user.getLatitud(), user.getLongitud());
                 user.setDistance(textDistancia);
             }
+            if (repairerAdapter != null) {
+                repairerAdapter.notifyDataSetChanged();
+            }
         }
-        repairerAdapter.notifyDataSetChanged();
+    }
+
+    private String formatDistance(double originLat, double originLng, Double targetLat, Double targetLng) {
+        if (targetLat == null || targetLng == null) return null;
+        if (targetLat == 0.0 && targetLng == 0.0) return null;
+
+        float[] results = new float[1];
+        Location.distanceBetween(originLat, originLng, targetLat, targetLng, results);
+        float metres = results[0];
+
+        if (metres < 1000) {
+            return Math.round(metres) + " m";
+        } else {
+            return String.format(Locale.getDefault(), "%.1f km", metres / 1000f);
+        }
     }
 
     // --- CÀRREGA DE CATEGORIES ---
@@ -297,7 +365,7 @@ public class HomeFragment extends Fragment {
                 if (response.isSuccessful() && response.body() != null) {
                     allRequestsList.clear();
                     allRequestsList.addAll(response.body());
-
+                    recalcularDistancies();
                     filterRequests(); // Apliquem filtre inicial
 
                     if (allRequestsList.isEmpty()) {
@@ -357,5 +425,12 @@ public class HomeFragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        carregarUbicacioDesDeSessio();
+        recalcularDistancies();
     }
 }

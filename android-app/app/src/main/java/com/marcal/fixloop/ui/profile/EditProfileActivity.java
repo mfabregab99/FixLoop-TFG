@@ -166,6 +166,8 @@ public class EditProfileActivity extends AppCompatActivity {
                     public void onResponse(@NonNull Call<AuthResponse> call, @NonNull Response<AuthResponse> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             if ("success".equals(response.body().getStatus())) {
+                                sessionManager.updateProfileData(nouNom, sessionManager.getUserPhoto(), categoriesAEnviar);
+                                setResult(RESULT_OK);
                                 Toast.makeText(EditProfileActivity.this, "Canvis guardats!", Toast.LENGTH_SHORT).show();
                                 finish();
                             } else {

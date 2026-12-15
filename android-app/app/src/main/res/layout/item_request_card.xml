@@ -28,6 +28,18 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <!-- Distància estimada fins a la ubicació de la sol·licitud -->
+        <TextView
+            android:id="@+id/tvDistance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="• 2.5 km"
+            android:textColor="@android:color/darker_gray"
+            android:textSize="12sp"
+            android:visibility="gone"
+            app:layout_constraintBaseline_toBaselineOf="@id/tvCategoryBadge"
+            app:layout_constraintEnd_toEndOf="parent" />
+
         <!-- Títol de la feina -->
         <TextView
             android:id="@+id/tvTitol"

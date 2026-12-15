@@ -57,6 +57,15 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.RequestV
         holder.tvCategory.setText(request.getCategoryName());
         holder.tvUserName.setText(request.getUserName());
 
+        // Mostrem la distància si s'ha pogut calcular per a aquesta sol·licitud
+        if (request.getDistance() != null && !request.getDistance().trim().isEmpty()) {
+            holder.tvDistance.setText("• " + request.getDistance());
+            holder.tvDistance.setVisibility(View.VISIBLE);
+        } else {
+            holder.tvDistance.setText("");
+            holder.tvDistance.setVisibility(View.GONE);
+        }
+
         // --- Gestió foto de l'objecte trencat  ---
         if (request.getPhotoUrl() != null && !request.getPhotoUrl().isEmpty()) {
             holder.ivRequestImage.setVisibility(View.VISIBLE);
@@ -122,7 +131,7 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.RequestV
     }
 
     public static class RequestViewHolder extends RecyclerView.ViewHolder {
-        TextView tvTitle, tvDescription, tvCategory, tvUserName;
+        TextView tvTitle, tvDescription, tvCategory, tvUserName, tvDistance;
         ImageView ivRequestImage, ivUserAvatar;
         Button btnContact;
 
@@ -132,6 +141,7 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.RequestV
             tvDescription = itemView.findViewById(R.id.tvDescripcio);
             tvCategory = itemView.findViewById(R.id.tvCategoryBadge);
             tvUserName = itemView.findViewById(R.id.tvUserName);
+            tvDistance = itemView.findViewById(R.id.tvDistance);
             ivRequestImage = itemView.findViewById(R.id.ivSolicitudImage);
             ivUserAvatar = itemView.findViewById(R.id.ivUserAvatar);
             btnContact = itemView.findViewById(R.id.btnContactar);

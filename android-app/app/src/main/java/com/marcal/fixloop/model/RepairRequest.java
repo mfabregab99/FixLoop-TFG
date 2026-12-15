@@ -35,6 +35,12 @@ public class RepairRequest {
     @SerializedName("data_creacio")
     private String createdDate;
 
+    @SerializedName("latitud")
+    private Double latitud;
+
+    @SerializedName("longitud")
+    private Double longitud;
+
     //Da des adicionals
     @SerializedName("categoria_nom")
     private String categoryName;
@@ -44,6 +50,8 @@ public class RepairRequest {
 
     @SerializedName("usuari_foto")
     private String userPhoto;
+
+    private String distance;
 
     //Constructor buit
     public RepairRequest() {}
@@ -60,4 +68,10 @@ public class RepairRequest {
     public String getCategoryName() { return categoryName; }
     public String getUserName() { return userName; }
     public String getUserPhoto() { return userPhoto; }
+    public String getDistance() {return distance;}
+    public Double getLatitud() {return latitud;}
+    public Double getLongitud() {return longitud;}
+
+    // --- SETTERS ---
+    public void setDistance(String distance) {this.distance = distance;}
 }

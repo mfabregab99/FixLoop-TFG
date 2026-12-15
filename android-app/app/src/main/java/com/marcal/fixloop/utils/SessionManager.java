@@ -22,6 +22,8 @@ public class SessionManager {
     private static final String KEY_TYPE = "type";
     private static final String KEY_PHOTO = "photo_url";
     private static final String KEY_CATEGORIES = "user_categories";
+    private static final String KEY_LAT = "last_lat";
+    private static final String KEY_LNG = "last_lng";
 
     private SharedPreferences pref;
     private SharedPreferences.Editor editor;
@@ -50,6 +52,45 @@ public class SessionManager {
         freshEditor.putString(KEY_CATEGORIES, user.getCategoryListString());
 
         freshEditor.apply();
+    }
+
+    /**
+     * Funcio que ens actualitza les dades del perfil un cop modificades sense haver de tancar sessio
+     * i tornar a obrir sessio
+     * @param name
+     * @param photoUrl
+     * @param categories
+     */
+    public void updateProfileData(String name, String photoUrl, String categories) {
+        editor.putString(KEY_NAME, name);
+        editor.putString(KEY_PHOTO, photoUrl);
+        if (categories != null) {
+            editor.putString(KEY_CATEGORIES, categories);
+        }
+        editor.apply();
+    }
+
+    /**
+     * Guarda la ultima ubicacio obtinguda del dispositiu
+     * @param lat latitud
+     * @param lng longitud
+     */
+    public void saveLocation(double lat, double lng) {
+        editor.putFloat(KEY_LAT, (float) lat);
+        editor.putFloat(KEY_LNG, (float) lng);
+        editor.apply();
+    }
+
+    public boolean hasSavedLocation(){
+        return pref.contains(KEY_LAT) && pref.contains(KEY_LNG);
+    }
+
+    public double getLatitude(){
+        return pref.getFloat(KEY_LAT, 0.0f);
+    }
+
+    public double getLongitude(){
+        return pref.getFloat(KEY_LNG, 0.0f);
     }
 
     /**

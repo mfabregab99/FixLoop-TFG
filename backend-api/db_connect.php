@@ -1,9 +1,9 @@
 <?php
 // Dades de connexió
-$servername = "db";
-$username   = "root"; 
-$password   = "root";
-$dbname     = "fixloop_db";
+$servername = "localhost";
+$username   = "mfabregab99"; 
+$password   = "4XoUDG3dUI3U7k";
+$dbname     = "mfabregab99";
 
 // Crear connexió
 $conn = new mysqli($servername, $username, $password, $dbname);

@@ -106,6 +106,9 @@ public interface ApiService {
     @POST("get_categories.php")
     Call<List<Category>> getCategories();
 
+    @POST("update_location.php")
+    Call<AuthResponse> updateLocation(@Body com.marcal.fixloop.model.LocationUpdateRequest request);
+
     // --- FAVORITS ---
 
     /**
