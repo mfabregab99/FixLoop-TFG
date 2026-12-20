@@ -33,7 +33,8 @@ import retrofit2.Response;
 
 /**
  * Adaptador per al RecyclerView de la pantalla d'Inici i Favorits (clients)
- * Mostra la llista de reparadors disponibles
+ * Mostra la targeta de cada reparador amb categories, valoracions reals, distància,
+ * estat PRO, favorits i accés directe al xat
  */
 public class RepairerAdapter extends RecyclerView.Adapter<RepairerAdapter.RepairerViewHolder> {
 
@@ -67,6 +68,18 @@ public class RepairerAdapter extends RecyclerView.Adapter<RepairerAdapter.Repair
             holder.tvCategory.setText(user.getCategoryListString());
         } else {
             holder.tvCategory.setText("Reparador General");
+        }
+
+        // Mostra mitjana i recompte calculats al backend; atenua l'estrella si no hi ha ressenyes
+        double avg = user.getRatingAvg();
+        int count = user.getRatingCount();
+
+        if (count > 0) {
+            holder.tvRating.setText(String.format(java.util.Locale.getDefault(), "%.1f (%d)", avg, count));
+            holder.ivStar.setAlpha(1.0f);
+        } else {
+            holder.tvRating.setText("Sense ressenyes");
+            holder.ivStar.setAlpha(0.4f);
         }
 
         if (user.getDistance() != null) {
@@ -142,6 +155,7 @@ public class RepairerAdapter extends RecyclerView.Adapter<RepairerAdapter.Repair
         });
     }
 
+    // Actualitza la icona i el color del botó de favorit
     private void updateFavoriteIcon(RepairerViewHolder holder, boolean isFavorite) {
         if (isFavorite) {
             holder.btnFavorite.setImageResource(R.drawable.ic_favorite);
@@ -152,6 +166,7 @@ public class RepairerAdapter extends RecyclerView.Adapter<RepairerAdapter.Repair
         }
     }
 
+    // Sincronitza el canvi de favorit amb el backend
     private void toggleFavoriteApi(int repairerId, boolean isAdding, int position) {
         FavoriteRequest request = new FavoriteRequest(currentUserId, repairerId);
 
@@ -171,6 +186,7 @@ public class RepairerAdapter extends RecyclerView.Adapter<RepairerAdapter.Repair
         });
     }
 
+    // Reverteix l'estat local si l'API rebutja o no pot guardar el favorit
     private void revertChange(int position, boolean originalState) {
         if (position < repairerList.size()) {
             repairerList.get(position).setFavorite(originalState);
@@ -188,6 +204,9 @@ public class RepairerAdapter extends RecyclerView.Adapter<RepairerAdapter.Repair
         TextView tvName, tvCategory, tvRating, tvDistance, badgePro;
         Button btnMessage;
 
+        /**
+         * ViewHolder amb les referències als elements visuals de la targeta del reparador
+         */
         public RepairerViewHolder(@NonNull View itemView) {
             super(itemView);
             ivImage = itemView.findViewById(R.id.ivReparadorImage);

@@ -57,9 +57,20 @@ public class InboxAdapter extends RecyclerView.Adapter<InboxAdapter.Conversation
         holder.tvDate.setText(conversation.getLastActivityDate());
 
         // Carregar imatge de l'altre usuari
-        if (conversation.getOtherUserPhoto() != null && !conversation.getOtherUserPhoto().isEmpty()) {
-            Glide.with(context).load(conversation.getOtherUserPhoto()).circleCrop().into(holder.ivAvatar);
+        String photo = conversation.getOtherUserPhoto();
+        if (photo != null && !photo.trim().isEmpty()) {
+            String fullPhotoUrl = photo.startsWith("http")
+                    ? photo
+                    : com.marcal.fixloop.network.RetrofitClient.UPLOADS_URL + photo;
+
+            Glide.with(context)
+                    .load(fullPhotoUrl)
+                    .placeholder(android.R.drawable.ic_menu_myplaces)
+                    .error(android.R.drawable.ic_menu_myplaces)
+                    .circleCrop()
+                    .into(holder.ivAvatar);
         } else {
+            Glide.with(context).clear(holder.ivAvatar);
             holder.ivAvatar.setImageResource(android.R.drawable.ic_menu_myplaces);
         }
 

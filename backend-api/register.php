@@ -34,6 +34,17 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $descripcio = isset($_POST['descripcio']) ? $_POST['descripcio'] : "";
         $categories_str = isset($_POST['categories']) ? $_POST['categories'] : ""; // Ex: "1,4,5"
 
+        // Coordenades opcionals: si no s'envien o venen buides, queden a NULL
+        $latitud = null;
+        if (isset($_POST['latitud']) && trim($_POST['latitud']) !== '' && is_numeric($_POST['latitud'])) {
+            $latitud = floatval($_POST['latitud']);
+        }
+
+        $longitud = null;
+        if (isset($_POST['longitud']) && trim($_POST['longitud']) !== '' && is_numeric($_POST['longitud'])) {
+            $longitud = floatval($_POST['longitud']);
+        }
+
         write_log("Registre iniciat: $email ($tipus). Categories: $categories_str");
 
         // 3. CHECK DUPLICATS
@@ -75,9 +86,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $password_hash = password_hash($password, PASSWORD_DEFAULT);
             
             // Assegura't que la taula 'usuaris' té la columna 'descripcio'
-            $insert_stmt = $conn->prepare("INSERT INTO usuaris (email, password_hash, nom_complet, tipus, foto_perfil, descripcio) VALUES (?, ?, ?, ?, ?, ?)");
-            $insert_stmt->bind_param("ssssss", $email, $password_hash, $nom_complet, $tipus, $foto_url, $descripcio);
-
+            $insert_stmt = $conn->prepare("INSERT INTO usuaris (email, password_hash, nom_complet, tipus, foto_perfil, descripcio, latitud, longitud) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            $insert_stmt->bind_param("ssssssdd", $email, $password_hash, $nom_complet, $tipus, $foto_url, $descripcio, $latitud, $longitud);
             if ($insert_stmt->execute()) {
                 
                 // 6. RECUPERAR ID DEL NOU USUARI

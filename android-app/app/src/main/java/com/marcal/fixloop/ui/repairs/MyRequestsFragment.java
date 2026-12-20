@@ -27,6 +27,10 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
+/**
+ * Fragment que mostra les sol·licituds de reparació creades per l'usuari actual ("Les meves sol·licituds")
+ * Gestiona la càrrega des de l'API, l'estat buit i la navegació cap a l'edició via l'adaptador
+ */
 public class MyRequestsFragment extends Fragment {
 
     private RecyclerView recyclerView;
@@ -57,6 +61,9 @@ public class MyRequestsFragment extends Fragment {
         carregarSollicituds();
     }
 
+    /**
+     * Sol·licita al backend les reparacions de l'usuari i alterna entre el llistat i el missatge buit
+     */
     private void carregarSollicituds() {
         int userId = sessionManager.getUserId();
         Log.d("FIXLOOP_DEBUG", "Enviant ID d'usuari al PHP: " + userId);
@@ -65,9 +72,10 @@ public class MyRequestsFragment extends Fragment {
                 .enqueue(new Callback<List<RepairRequest>>() {
                     @Override
                     public void onResponse(@NonNull Call<List<RepairRequest>> call, @NonNull Response<List<RepairRequest>> response) {
+                        Log.d("FIXLOOP_DEBUG", "getMyRepairRequests HTTP=" + response.code() + ", bodyNull=" + (response.body() == null));
                         if (response.isSuccessful() && response.body() != null) {
                             List<RepairRequest> llista = response.body();
-
+                            Log.d("FIXLOOP_DEBUG", "Total solicitudes recibidas: " + llista.size());
                             if (llista.isEmpty()) {
                                 tvEmpty.setVisibility(View.VISIBLE);
                                 recyclerView.setVisibility(View.GONE);
@@ -82,6 +90,7 @@ public class MyRequestsFragment extends Fragment {
 
                     @Override
                     public void onFailure(@NonNull Call<List<RepairRequest>> call, @NonNull Throwable t) {
+                        Log.e("FIXLOOP_DEBUG", "Error getMyRepairRequests", t);
                         Toast.makeText(getContext(), "Error al connectar amb el servidor", Toast.LENGTH_SHORT).show();
                     }
                 });

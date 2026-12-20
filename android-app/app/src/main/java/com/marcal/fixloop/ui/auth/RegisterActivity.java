@@ -93,8 +93,6 @@ public class RegisterActivity extends AppCompatActivity {
         rgType = findViewById(R.id.rgTipus);
         ivProfilePic = findViewById(R.id.ivProfilePic);
         btnRegisterStep2 = findViewById(R.id.btnRegisterFinal);
-
-        // Pas 3
         etDescription = findViewById(R.id.etDescripcio);
         llCategoriesCheckboxes = findViewById(R.id.llCategoriesCheckboxes);
         btnFinalizeRepairer = findViewById(R.id.btnFinalitzarReparador);

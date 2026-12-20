@@ -27,7 +27,7 @@ public class RegisterRequest {
      * @param password Contrasenya
      * @param fullName Nom complet de l'usuari
      * @param type Tipus d'usuari ("client" o "reparador")
-     * @param base64Image Opcional, si s'envia com string base64 (plantejament inicial) en lloc de Multipart
+     * @param base64Image Opcional, si s'envia com string base64 en lloc de Multipart
      */
     public RegisterRequest(String email, String password, String fullName, String type, String base64Image) {
         this.email = email;

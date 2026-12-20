@@ -8,8 +8,8 @@ $my_id = isset($input['user_id']) ? intval($input['user_id']) : 0;
 
 if ($my_id > 0) {
     
-    // Utilitzem LEFT JOIN per 'sollicituds' perquè ara pot ser NULL.
-    // Utilitzem COALESCE(s.titol, 'Consulta General') per si no hi ha sol·licitud.
+    // Utilitzem LEFT JOIN per 'sollicituds' perquè ara pot ser NULL
+    // Utilitzem COALESCE(s.titol, 'Consulta General') per si no hi ha sol·licitud
     
     $sql = "SELECT 
                 x.id as xat_id,

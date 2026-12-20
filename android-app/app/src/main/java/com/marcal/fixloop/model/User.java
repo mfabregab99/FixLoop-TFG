@@ -45,6 +45,12 @@ public class User {
     @SerializedName("categories_ids")
     private String categoriesIds;
 
+    @SerializedName("valoracio_mitjana")
+    private double ratingAvg;
+
+    @SerializedName("total_valoracions")
+    private int ratingCount;
+
     // Latitud i Longitud
     private double latitud;
     private double longitud;
@@ -87,9 +93,11 @@ public class User {
         return categoryListString;
     }
 
-    public String getCategoriesIds() {
-        return categoriesIds;
+    public double getRatingAvg() {
+        return ratingAvg;
     }
+
+    public int getRatingCount(){ return ratingCount; }
 
     public boolean isFavorite() {
         return isFavorite;

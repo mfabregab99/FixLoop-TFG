@@ -9,6 +9,7 @@ import com.marcal.fixloop.model.IdRequest;
 import com.marcal.fixloop.model.LoginRequest;
 import com.marcal.fixloop.model.Message;
 import com.marcal.fixloop.model.MessageRequest;
+import com.marcal.fixloop.model.RatingRequest;
 import com.marcal.fixloop.model.RepairRequest;
 import com.marcal.fixloop.model.StartChatRequest;
 import com.marcal.fixloop.model.StartChatResponse;
@@ -198,4 +199,26 @@ public interface ApiService {
      */
     @POST("start_chat.php")
     Call<StartChatResponse> startChat(@Body StartChatRequest request);
+
+    /**
+     * Actualitza l'estat de la sol·licitud (oberta, pendent, completada...)
+     * @param request id del xat vinculat a la sol·licitud
+     * @return
+     */
+    @POST("update_sollicitud_estat.php")
+    Call<AuthResponse> updateRequestStatus(@Body com.marcal.fixloop.model.UpdateRequestStatusRequest request);
+
+    /**
+     * Retorna l'estat actual de la solicitud vinculada al xat
+     * @param request
+     * @return
+     */
+    @POST("get_xat_estat.php")
+    Call<com.marcal.fixloop.model.ChatStateResponse> getChatState(@Body ChatHistoryRequest request);
+
+    /**
+     * Registra la valoració d'un client cap a un reparador un cop completada la feina
+     */
+    @POST("create_valoracio.php")
+    Call<AuthResponse> createRating(@Body RatingRequest request);
 }

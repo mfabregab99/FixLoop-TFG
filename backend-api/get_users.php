@@ -8,18 +8,27 @@ $input = json_decode($inputJSON, TRUE);
 $current_user_id = isset($input['user_id']) ? intval($input['user_id']) : 0;
 
 // Consulta avançada amb LEFT JOIN a favorits
-// El truc és fer un LEFT JOIN amb la taula 'favorits' filtrant pel nostre usuari.
-// Si troba una fila (f.reparador_id no és NULL), vol dir que és favorit.
+// El truc és fer un LEFT JOIN amb la taula 'favorits' filtrant pel nostre usuari
+// Si troba una fila (f.reparador_id no és NULL), vol dir que és favorit
 
 $sql = "SELECT 
             u.id, u.nom_complet, u.email, u.tipus, u.es_pro, u.foto_perfil, 
             u.latitud, u.longitud,
             GROUP_CONCAT(c.nom SEPARATOR ', ') as llista_categories,
-            (f.reparador_id IS NOT NULL) as es_favorit
+            (f.reparador_id IS NOT NULL) as es_favorit,
+            COALESCE(v.valoracio_mitjana, 0) as valoracio_mitjana,
+            COALESCE(v.total_valoracions, 0) as total_valoracions
         FROM usuaris u
         LEFT JOIN reparador_categories rc ON u.id = rc.usuari_id
         LEFT JOIN categories c ON rc.categoria_id = c.id
         LEFT JOIN favorits f ON u.id = f.reparador_id AND f.usuari_id = ?
+        LEFT JOIN (
+            SELECT reparador_id,
+                   ROUND(AVG(puntuacio), 1) AS valoracio_mitjana,
+                   COUNT(*) AS total_valoracions
+            FROM valoracions
+            GROUP BY reparador_id
+        ) v ON u.id = v.reparador_id
         WHERE u.tipus = 'reparador'
         GROUP BY u.id";
 
@@ -33,9 +42,9 @@ $users = array();
 if ($result && $result->num_rows > 0) {
     while($row = $result->fetch_assoc()) {
         $row['es_pro'] = (bool)$row['es_pro'];
-        
-        // Ara el camp 'is_favorite' ve directament de la BD (1 o 0)
         $row['is_favorite'] = (bool)$row['es_favorit']; 
+        $row['valoracio_mitjana'] = floatval($row['valoracio_mitjana']);
+        $row['total_valoracions'] = intval($row['total_valoracions']);
         
         if ($row['llista_categories'] == null) {
             $row['llista_categories'] = "General";

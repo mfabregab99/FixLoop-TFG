@@ -44,7 +44,7 @@ import retrofit2.Response;
  * Fragment principal de l'aplicació
  * Gestiona dues vistes diferents segons el rol de l'usuari:
  * 1- Clients: Veuen llista de reparadors (RepairerAdapter)
- * 2- Reparadors: Veuen llista de sol·licituds de feina (RequestAdapter).
+ * 2- Reparadors: Veuen llista de sol·licituds de feina (RequestAdapter)
  */
 public class HomeFragment extends Fragment {
 
@@ -162,6 +162,7 @@ public class HomeFragment extends Fragment {
         }
     }
 
+    // Obté la ubicació actual (o recorre a una lectura puntual si no hi ha caché)
     private void obtenirMevaUbicacio() {
         if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -186,6 +187,7 @@ public class HomeFragment extends Fragment {
         });
     }
 
+    // Persisteix la posició i recalcula les distàncies visibles
     private void actualitzarUbicacioActiva(Location location) {
         myLocation = location;
         if (sessionManager != null) {
@@ -194,7 +196,7 @@ public class HomeFragment extends Fragment {
         recalcularDistancies();
     }
 
-    // Recalcula la distància per a la llista activa segons el rol de l'usuari
+    // Actualitza el camp de distància dels elements carregats segons el rol
     private void recalcularDistancies() {
         if (myLocation == null) return;
 
@@ -220,6 +222,7 @@ public class HomeFragment extends Fragment {
         }
     }
 
+    // Formata la distància en metres o quilòmetres a partir de coordenades
     private String formatDistance(double originLat, double originLng, Double targetLat, Double targetLng) {
         if (targetLat == null || targetLng == null) return null;
         if (targetLat == 0.0 && targetLng == 0.0) return null;
@@ -246,7 +249,7 @@ public class HomeFragment extends Fragment {
             }
             @Override
             public void onFailure(Call<List<Category>> call, Throwable t) {
-                // Gestió d'error silenciosa
+                // Error silenciós per no bloquejar la llista principal
             }
         });
     }
